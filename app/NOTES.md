@@ -14,6 +14,9 @@ Fill this in as you go. Short bullet points are fine. Keep it true to your commi
 - TICKET-2: where the next occurrence goes in the list -> the bottom, so a task that was just done does not sit near the top and get done again.
 - TICKET-2: what a repeating task with no due date does (it would come straight back when marked done) -> the add form requires a date for repeating tasks; the API still accepts `null`, as the contract requires.
 - TICKET-3: "move up or down" is slow with about 40 chores -> there is also a **Top** button.
+- TICKET-6: what "next working day" counts from -> the task's due date, like the other repeat options.
+- TICKET-6: what a working day is -> Monday to Friday; public holidays are not considered.
+- TICKET-6: what happens to the twelve existing `daily` chores -> they are not converted automatically, because not every daily chore is office cleaning; `README.md` has a command to switch chosen ids.
 
 ## How to run
 
@@ -28,6 +31,8 @@ Fill this in as you go. Short bullet points are fine. Keep it true to your commi
 - build the TICKET-5 front end from `specs/TICKET-5-frontend.md` -> committed; browser checks and a fresh clone passed
 - build TICKET-2 (backend, then front end) from its specs -> committed; 13 tests, a `month_day` backfill check and the four hand checks passed
 - build TICKET-3 (backend and front end) from its specs -> committed; 18 tests and browser checks passed
+- add TICKET-6 to the plan and write its specs, for review before any code -> committed as written
+- implement TICKET-6 from its specs -> committed; 22 tests and browser checks passed
 
 ## What I rejected or corrected from the AI
 
@@ -40,6 +45,7 @@ Fill this in as you go. Short bullet points are fine. Keep it true to your commi
 - Fresh clone on spare ports: `docker compose up` started all three services; list and create worked through the front-end proxy (done at TICKET-5)
 - TICKET-2: 13 tests passed; `month_day` filled for an existing monthly task in a throwaway database; the AI ran the spec's four hand checks in headless Chrome against a scratch database
 - TICKET-3: 18 tests passed; the AI ran the hand checks in headless Chrome against a scratch database. For the two-window check it confirmed the saved order from the server, not what the second window showed
+- TICKET-6: 22 tests passed (the 3 `weekdays` tests failed before the code change); the AI ran the form hand checks in headless Edge and the README switch command against the running app, then deleted its test rows
 
 ## Not done or known to be broken
 
@@ -50,9 +56,9 @@ Fill this in as you go. Short bullet points are fine. Keep it true to your commi
 
 ## TICKET-6 (urgent)
 
-- Received at:
-- Where it went in my plan, and what I dropped:
-- What I did:
+- Received at: about 15:56
+- Where it went in my plan, and what I dropped: after the three required tickets and ahead of TICKET-4; TICKET-4 dropped along with TICKET-1
+- What I did: built it (`weekdays` in the API, database and form), tagged `ok-ticket-6`. The existing daily chores still have to be switched with the README command
 
 ## What I would do next
 
