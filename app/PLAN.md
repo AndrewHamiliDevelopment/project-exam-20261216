@@ -39,10 +39,10 @@ Specs: [backend](specs/TICKET-2-backend.md), [frontend](specs/TICKET-2-frontend.
 - [x] Next due date (daily, weekly, monthly, UTC only)
 - [x] Complete creates the next task at the bottom, returns `next`
 - [x] Backend tests 1-5 pass
-- [ ] Form requires a due date for repeating tasks
-- [ ] "Next one due" / "Added again" message
-- [ ] Hand checks pass
-- [ ] Commit and tag `ok-ticket-2`
+- [x] Form requires a due date for repeating tasks
+- [x] "Next one due" / "Added again" message
+- [x] Hand checks pass
+- [x] Commit and tag `ok-ticket-2`
 
 ### 3. TICKET-3 (required): saved order
 Specs: [backend](specs/TICKET-3-backend.md), [frontend](specs/TICKET-3-frontend.md)

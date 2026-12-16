@@ -15,6 +15,7 @@ function App() {
   const [tasks, setTasks] = useState(null) // null until the first load succeeds
   const [loadError, setLoadError] = useState('')
   const [actionError, setActionError] = useState('')
+  const [notice, setNotice] = useState('') // what happened to a repeating task
   const [form, setForm] = useState(emptyForm)
   const [adding, setAdding] = useState(false)
   const [completing, setCompleting] = useState([]) // ids being saved
@@ -43,8 +44,14 @@ function App() {
 
   async function add(event) {
     event.preventDefault()
-    setAdding(true)
     setActionError('')
+    setNotice('')
+    // Without a date the finished task would come straight back, as if Done had failed.
+    if (form.recurrence && !form.due_date) {
+      setActionError('Pick a first due date')
+      return
+    }
+    setAdding(true)
     try {
       await createTask({
         title: form.title,
@@ -62,8 +69,10 @@ function App() {
   async function done(id) {
     setCompleting((ids) => [...ids, id])
     setActionError('')
+    setNotice('')
     try {
-      await completeTask(id)
+      const { next } = await completeTask(id)
+      if (next) setNotice(next.due_date ? `Next one due ${next.due_date}` : 'Added again')
       await reload()
     } catch (error) {
       setActionError(error.message)
@@ -75,6 +84,8 @@ function App() {
 
   function retry() {
     setLoadError('')
+    setActionError('')
+    setNotice('')
     reload()
   }
 
@@ -112,6 +123,7 @@ function App() {
           {actionError}
         </p>
       )}
+      {notice && <p role="status">{notice}</p>}
       {loadError && (
         <p className="error" role="alert">
           {loadError} <button onClick={retry}>Retry</button>
