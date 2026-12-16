@@ -62,3 +62,14 @@ li {
   color: #b00020;
   font-weight: 600;
 }
+
+.filters {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.filters button[aria-pressed='true'] {
+  font-weight: bold;
+  text-decoration: underline;
+}

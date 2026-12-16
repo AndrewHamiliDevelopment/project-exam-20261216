@@ -11,6 +11,12 @@ function localToday() {
 
 const emptyForm = { title: '', due_date: '', recurrence: '' }
 
+const filters = [
+  { key: 'all', label: 'All', empty: 'No open tasks' },
+  { key: 'today', label: 'Due today', empty: 'Nothing due today' },
+  { key: 'overdue', label: 'Overdue', empty: 'Nothing overdue' },
+]
+
 function App() {
   const [tasks, setTasks] = useState(null) // null until the first load succeeds
   const [loadError, setLoadError] = useState('')
@@ -20,6 +26,7 @@ function App() {
   const [adding, setAdding] = useState(false)
   const [completing, setCompleting] = useState([]) // ids being saved
   const [moving, setMoving] = useState(false)
+  const [filter, setFilter] = useState('all')
   const latestLoad = useRef(0)
 
   const reload = useCallback(async () => {
@@ -105,6 +112,12 @@ function App() {
   }
 
   const today = localToday()
+  // Filtering keeps the saved order. Tasks without a date show only under All.
+  const visible = tasks?.filter((task) => {
+    if (filter === 'today') return task.due_date === today
+    if (filter === 'overdue') return task.due_date !== null && task.due_date < today
+    return true
+  })
 
   return (
     <main>
@@ -147,24 +160,35 @@ function App() {
       )}
 
       {tasks === null && !loadError && <p>Loading…</p>}
-      {tasks?.length === 0 && <p>No open tasks</p>}
+      <div className="filters">
+        {filters.map(({ key, label }) => (
+          <button key={key} onClick={() => setFilter(key)} aria-pressed={filter === key}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {visible?.length === 0 && <p>{filters.find(({ key }) => key === filter).empty}</p>}
 
       <ul>
-        {tasks?.map((task, index) => (
+        {visible?.map((task, index) => (
           <li key={task.id}>
             <span className="name">{task.title}</span>
             {task.due_date && <span>{task.due_date}</span>}
             {task.due_date && task.due_date < today && <span className="overdue">Overdue</span>}
             {task.recurrence && <span>{task.recurrence}</span>}
-            <button onClick={() => move(task.id, 0)} disabled={moving || index === 0}>
-              Top
-            </button>
-            <button onClick={() => move(task.id, task.position - 1)} disabled={moving || index === 0}>
-              Up
-            </button>
-            <button onClick={() => move(task.id, task.position + 1)} disabled={moving || index === tasks.length - 1}>
-              Down
-            </button>
+            {filter === 'all' && (
+              <>
+              <button onClick={() => move(task.id, 0)} disabled={moving || index === 0}>
+                Top
+              </button>
+              <button onClick={() => move(task.id, task.position - 1)} disabled={moving || index === 0}>
+                Up
+              </button>
+              <button onClick={() => move(task.id, task.position + 1)} disabled={moving || index === tasks.length - 1}>
+                Down
+              </button>
+              </>
+            )}
             <button onClick={() => done(task.id)} disabled={completing.includes(task.id)}>
               Done
             </button>
