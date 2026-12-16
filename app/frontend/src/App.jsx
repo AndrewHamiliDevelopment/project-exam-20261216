@@ -1,121 +1,140 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { completeTask, createTask, listTasks } from './api.js'
+
+// The user's own date. toISOString() would give the UTC date.
+function localToday() {
+  const now = new Date()
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${now.getFullYear()}-${month}-${day}`
+}
+
+const emptyForm = { title: '', due_date: '', recurrence: '' }
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [tasks, setTasks] = useState(null) // null until the first load succeeds
+  const [loadError, setLoadError] = useState('')
+  const [actionError, setActionError] = useState('')
+  const [form, setForm] = useState(emptyForm)
+  const [adding, setAdding] = useState(false)
+  const [completing, setCompleting] = useState([]) // ids being saved
+  const latestLoad = useRef(0)
+
+  const reload = useCallback(async () => {
+    // A slow, older reply must not overwrite a newer list.
+    const load = ++latestLoad.current
+    try {
+      const data = await listTasks()
+      if (load !== latestLoad.current) return
+      setTasks(data)
+      setLoadError('')
+    } catch (error) {
+      if (load === latestLoad.current) setLoadError(error.message)
+    }
+  }, [])
+
+  useEffect(() => {
+    reload()
+  }, [reload])
+
+  function change(event) {
+    setForm({ ...form, [event.target.name]: event.target.value })
+  }
+
+  async function add(event) {
+    event.preventDefault()
+    setAdding(true)
+    setActionError('')
+    try {
+      await createTask({
+        title: form.title,
+        due_date: form.due_date || null,
+        recurrence: form.recurrence || null,
+      })
+      setForm(emptyForm)
+      await reload()
+    } catch (error) {
+      setActionError(error.message) // the form keeps what was typed
+    }
+    setAdding(false)
+  }
+
+  async function done(id) {
+    setCompleting((ids) => [...ids, id])
+    setActionError('')
+    try {
+      await completeTask(id)
+      await reload()
+    } catch (error) {
+      setActionError(error.message)
+      // Someone else changed this task, so the list is out of date.
+      if (error.status === 404 || error.status === 409) await reload()
+    }
+    setCompleting((ids) => ids.filter((other) => other !== id))
+  }
+
+  function retry() {
+    setLoadError('')
+    reload()
+  }
+
+  const today = localToday()
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <main>
+      <h1>Team chores</h1>
 
-      <div className="ticks"></div>
+      <form onSubmit={add}>
+        <fieldset disabled={adding}>
+          <label className="title">
+            Title
+            <input name="title" value={form.title} onChange={change} required maxLength={200} />
+          </label>
+          <label>
+            Due date
+            <input type="date" name="due_date" value={form.due_date} onChange={change} />
+          </label>
+          <label>
+            Repeats
+            <select name="recurrence" value={form.recurrence} onChange={change}>
+              <option value="">none</option>
+              <option value="daily">daily</option>
+              <option value="weekly">weekly</option>
+              <option value="monthly">monthly</option>
+            </select>
+          </label>
+          <button type="submit">{adding ? 'Adding…' : 'Add'}</button>
+        </fieldset>
+      </form>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      {actionError && (
+        <p className="error" role="alert">
+          {actionError}
+        </p>
+      )}
+      {loadError && (
+        <p className="error" role="alert">
+          {loadError} <button onClick={retry}>Retry</button>
+        </p>
+      )}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      {tasks === null && !loadError && <p>Loading…</p>}
+      {tasks?.length === 0 && <p>No open tasks</p>}
+
+      <ul>
+        {tasks?.map((task) => (
+          <li key={task.id}>
+            <span className="name">{task.title}</span>
+            {task.due_date && <span>{task.due_date}</span>}
+            {task.due_date && task.due_date < today && <span className="overdue">Overdue</span>}
+            {task.recurrence && <span>{task.recurrence}</span>}
+            <button onClick={() => done(task.id)} disabled={completing.includes(task.id)}>
+              Done
+            </button>
+          </li>
+        ))}
+      </ul>
+    </main>
   )
 }
 
