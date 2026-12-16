@@ -4,14 +4,16 @@
 1. TICKET-5 : required, and everything else depends on it (create, list, complete, saved in PostgreSQL). The first migration already includes recurrence and position.
 2. TICKET-2 : required. About half of the chores repeat, and a forgotten one goes unnoticed until something runs out. It also changes how completing a task works, so I settle that early.
 3. TICKET-3 : required. It matters every day, but a wrong order is at least visible. It builds on a stable create and complete flow.
-4. TICKET-4 : optional. Cheap (filters on the due date) and saves every person a few minutes a day.
-5. TICKET-1 : optional. Needs more data modelling (series and single occurrence) for only a few edits a month.
+4. TICKET-6 : urgent. Twelve chores come back on weekends and the new cleaning schedule starts on Monday. Small change on top of TICKET-2.
+5. TICKET-4 : optional. Cheap (filters on the due date) and saves every person a few minutes a day.
+6. TICKET-1 : optional. Needs more data modelling (series and single occurrence) for only a few edits a month.
 
 ## If time runs out, I drop
-- TICKET-1 : highest cost for the lowest impact; today it can be worked around by re-typing the chore. TICKET-4 is the next to go.
+- TICKET-1 and TICKET-4 : both optional and not started. The time left goes to TICKET-6 and the wrap-up. TICKET-1 costs the most for the least; TICKET-4 only saves some scrolling.
 
 ## Changes
 - 22 min after the plan commit: added specs per ticket (`specs/`) and the checklist below. Ranking unchanged.
+- 41 min after the plan commit: TICKET-6 arrived. It goes right after the required tickets and ahead of TICKET-4. TICKET-4 is now dropped together with TICKET-1.
 
 ## Checklist
 
@@ -52,14 +54,25 @@ Specs: [backend](specs/TICKET-3-backend.md), [frontend](specs/TICKET-3-frontend.
 - [x] Hand checks pass
 - [x] Commit and tag `ok-ticket-3`
 
-### 4. TICKET-4 (optional): today's chores
+### 4. TICKET-6 (urgent): Monday-to-Friday chores
+Ticket: [TICKET-6.md](TICKET-6.md). Specs: [backend](specs/TICKET-6-backend.md), [frontend](specs/TICKET-6-frontend.md)
+- [x] Commit the ticket, the specs and this plan
+- [ ] Migration: allow `weekdays`
+- [ ] Next due date skips Saturday and Sunday
+- [ ] Backend tests 1-5 pass
+- [ ] **weekdays** option in the form
+- [ ] README: command to switch the existing daily chores
+- [ ] Hand checks pass
+- [ ] Commit and tag `ok-ticket-6`
+
+### 5. TICKET-4 (optional, dropped): today's chores
 Specs: [backend](specs/TICKET-4-backend.md) (no change), [frontend](specs/TICKET-4-frontend.md)
 - [ ] **All**, **Due today**, **Overdue** filters
 - [ ] Move buttons hidden unless **All**
 - [ ] Hand checks pass
 - [ ] Commit and tag `ok-ticket-4`
 
-### 5. TICKET-1 (optional): changing a repeating chore
+### 6. TICKET-1 (optional, dropped): changing a repeating chore
 Specs: [backend](specs/TICKET-1-backend.md), [frontend](specs/TICKET-1-frontend.md)
 - [ ] Migration: `series_title`, `series_due_date`; next occurrence uses them
 - [ ] `PATCH /api/tasks/{id}` with `scope`
@@ -67,10 +80,6 @@ Specs: [backend](specs/TICKET-1-backend.md), [frontend](specs/TICKET-1-frontend.
 - [ ] Inline edit form with the scope choice
 - [ ] Hand checks pass
 - [ ] Commit and tag `ok-ticket-1`
-
-### TICKET-6 (urgent, arrives about minute 35)
-- [ ] Paste into `TICKET-6.md` and commit
-- [ ] Update ranking, drop line and Changes; commit within a few minutes
 
 ### Wrap-up (minute 55 to 60)
 - [ ] `README.md`: start command, API and front-end URLs, tests
