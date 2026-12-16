@@ -253,3 +253,38 @@ test('a repeating task completed after a move puts the next one at the bottom', 
   assert.equal(await titles(), 'ABR');
   assert.deepEqual((await list()).map((t) => t.position), [0, 1, 2]);
 });
+
+// Creates a weekdays task with the given due date and returns the next due date.
+const nextWeekday = async (due_date) => {
+  const { id } = (await create({ title: 'Clean', due_date, recurrence: 'weekdays' })).json();
+  return (await nextOf(id)).due_date;
+};
+
+test('a weekdays task comes back the next day from Monday to Thursday', async () => {
+  assert.equal(await nextWeekday('2026-12-14'), '2026-12-15');
+  assert.equal(await nextWeekday('2026-12-17'), '2026-12-18');
+});
+
+test('a weekdays task due Friday, Saturday or Sunday comes back on Monday', async () => {
+  for (const day of ['2026-12-18', '2026-12-19', '2026-12-20']) {
+    assert.equal(await nextWeekday(day), '2026-12-21', day);
+  }
+  assert.equal(await nextWeekday('2027-01-01'), '2027-01-04'); // across a year end
+});
+
+test('a weekend due date is kept, and the next weekdays task goes to the bottom', async () => {
+  const res = await create({ title: 'W', due_date: '2026-12-19', recurrence: 'weekdays' });
+  assert.equal(res.statusCode, 201);
+  assert.equal(res.json().due_date, '2026-12-19');
+  await create({ title: 'B' });
+
+  const next = await nextOf(res.json().id);
+  assert.equal(next.recurrence, 'weekdays');
+  assert.equal(next.position, 1);
+  assert.equal(await titles(), 'BW');
+});
+
+test('a daily task still comes back on a Saturday', async () => {
+  const { id } = (await create({ title: 'D', due_date: '2026-12-18', recurrence: 'daily' })).json();
+  assert.equal((await nextOf(id)).due_date, '2026-12-19');
+});

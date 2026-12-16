@@ -127,6 +127,7 @@ function App() {
               <option value="daily">daily</option>
               <option value="weekly">weekly</option>
               <option value="monthly">monthly</option>
+              <option value="weekdays">weekdays (Mon–Fri)</option>
             </select>
           </label>
           <button type="submit">{adding ? 'Adding…' : 'Add'}</button>

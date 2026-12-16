@@ -57,13 +57,13 @@ Specs: [backend](specs/TICKET-3-backend.md), [frontend](specs/TICKET-3-frontend.
 ### 4. TICKET-6 (urgent): Monday-to-Friday chores
 Ticket: [TICKET-6.md](TICKET-6.md). Specs: [backend](specs/TICKET-6-backend.md), [frontend](specs/TICKET-6-frontend.md)
 - [x] Commit the ticket, the specs and this plan
-- [ ] Migration: allow `weekdays`
-- [ ] Next due date skips Saturday and Sunday
-- [ ] Backend tests 1-5 pass
-- [ ] **weekdays** option in the form
-- [ ] README: command to switch the existing daily chores
-- [ ] Hand checks pass
-- [ ] Commit and tag `ok-ticket-6`
+- [x] Migration: allow `weekdays`
+- [x] Next due date skips Saturday and Sunday
+- [x] Backend tests 1-5 pass
+- [x] **weekdays** option in the form
+- [x] README: command to switch the existing daily chores
+- [x] Hand checks pass
+- [x] Commit and tag `ok-ticket-6`
 
 ### 5. TICKET-4 (optional, dropped): today's chores
 Specs: [backend](specs/TICKET-4-backend.md) (no change), [frontend](specs/TICKET-4-frontend.md)

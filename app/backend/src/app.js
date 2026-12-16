@@ -1,7 +1,7 @@
 const Fastify = require('fastify');
 const { nextDueDate } = require('./recurrence');
 
-const RECURRENCES = ['daily', 'weekly', 'monthly'];
+const RECURRENCES = ['daily', 'weekly', 'monthly', 'weekdays'];
 const MAX_ID = 2147483647; // largest value of a serial column
 
 class ApiError extends Error {
@@ -52,7 +52,7 @@ function parseDueDate(value) {
 function parseRecurrence(value) {
   if (value === undefined || value === null) return null;
   if (!RECURRENCES.includes(value)) {
-    throw new ApiError(400, 'recurrence must be daily, weekly, monthly or null');
+    throw new ApiError(400, 'recurrence must be daily, weekly, monthly, weekdays or null');
   }
   return value;
 }

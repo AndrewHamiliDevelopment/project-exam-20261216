@@ -6,6 +6,11 @@ function nextDueDate(dueDate, recurrence, monthDay) {
   const next = new Date(dueDate);
   if (recurrence === 'daily') {
     next.setUTCDate(next.getUTCDate() + 1);
+  } else if (recurrence === 'weekdays') {
+    // Always move at least one day, then skip Sunday (0) and Saturday (6).
+    do {
+      next.setUTCDate(next.getUTCDate() + 1);
+    } while (next.getUTCDay() === 0 || next.getUTCDay() === 6);
   } else if (recurrence === 'weekly') {
     next.setUTCDate(next.getUTCDate() + 7);
   } else {
