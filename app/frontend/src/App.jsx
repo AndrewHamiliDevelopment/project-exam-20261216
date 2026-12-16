@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { completeTask, createTask, listTasks } from './api.js'
+import { completeTask, createTask, listTasks, moveTask } from './api.js'
 
 // The user's own date. toISOString() would give the UTC date.
 function localToday() {
@@ -19,6 +19,7 @@ function App() {
   const [form, setForm] = useState(emptyForm)
   const [adding, setAdding] = useState(false)
   const [completing, setCompleting] = useState([]) // ids being saved
+  const [moving, setMoving] = useState(false)
   const latestLoad = useRef(0)
 
   const reload = useCallback(async () => {
@@ -82,6 +83,20 @@ function App() {
     setCompleting((ids) => ids.filter((other) => other !== id))
   }
 
+  async function move(id, position) {
+    setMoving(true)
+    setActionError('')
+    setNotice('')
+    try {
+      await moveTask(id, position)
+    } catch (error) {
+      setActionError(error.message)
+    }
+    // Success or not, show the order the server has.
+    await reload()
+    setMoving(false)
+  }
+
   function retry() {
     setLoadError('')
     setActionError('')
@@ -134,12 +149,21 @@ function App() {
       {tasks?.length === 0 && <p>No open tasks</p>}
 
       <ul>
-        {tasks?.map((task) => (
+        {tasks?.map((task, index) => (
           <li key={task.id}>
             <span className="name">{task.title}</span>
             {task.due_date && <span>{task.due_date}</span>}
             {task.due_date && task.due_date < today && <span className="overdue">Overdue</span>}
             {task.recurrence && <span>{task.recurrence}</span>}
+            <button onClick={() => move(task.id, 0)} disabled={moving || index === 0}>
+              Top
+            </button>
+            <button onClick={() => move(task.id, task.position - 1)} disabled={moving || index === 0}>
+              Up
+            </button>
+            <button onClick={() => move(task.id, task.position + 1)} disabled={moving || index === tasks.length - 1}>
+              Down
+            </button>
             <button onClick={() => done(task.id)} disabled={completing.includes(task.id)}>
               Done
             </button>

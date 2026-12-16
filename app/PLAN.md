@@ -46,11 +46,11 @@ Specs: [backend](specs/TICKET-2-backend.md), [frontend](specs/TICKET-2-frontend.
 
 ### 3. TICKET-3 (required): saved order
 Specs: [backend](specs/TICKET-3-backend.md), [frontend](specs/TICKET-3-frontend.md)
-- [ ] `PUT /api/tasks/{id}/position` (lock, 400, 404, 409)
-- [ ] Backend tests 1-5 pass
-- [ ] **Top**, **Up**, **Down** buttons; list reloads after each move
-- [ ] Hand checks pass
-- [ ] Commit and tag `ok-ticket-3`
+- [x] `PUT /api/tasks/{id}/position` (lock, 400, 404, 409)
+- [x] Backend tests 1-5 pass
+- [x] **Top**, **Up**, **Down** buttons; list reloads after each move
+- [x] Hand checks pass
+- [x] Commit and tag `ok-ticket-3`
 
 ### 4. TICKET-4 (optional): today's chores
 Specs: [backend](specs/TICKET-4-backend.md) (no change), [frontend](specs/TICKET-4-frontend.md)

@@ -30,6 +30,14 @@ export function createTask(task) {
   })
 }
 
+export function moveTask(id, position) {
+  return request(`/api/tasks/${id}/position`, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ position }),
+  })
+}
+
 export function completeTask(id) {
   return request(`/api/tasks/${id}/complete`, { method: 'POST' })
 }

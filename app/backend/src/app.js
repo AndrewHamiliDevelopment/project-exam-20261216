@@ -149,6 +149,30 @@ function buildApp({ prisma, logger = false }) {
     return { task: toTask(done), next: next && toTask(next) };
   });
 
+  app.put('/api/tasks/:id/position', async (request) => {
+    const id = parseId(request.params.id);
+    const to = request.body?.position;
+    const message = 'position must be a whole number from 0 to the number of open tasks minus 1';
+    if (!Number.isInteger(to) || to < 0) throw new ApiError(400, message);
+
+    const row = await withPositionLock(prisma, async (tx) => {
+      const task = await tx.task.findUnique({ where: { id } });
+      if (!task) throw new ApiError(404, 'task not found');
+      if (task.done) throw new ApiError(409, 'task is already done');
+      if (to >= (await tx.task.count({ where: { done: false } }))) throw new ApiError(400, message);
+
+      const from = task.position;
+      if (to === from) return task;
+      // Shift the tasks between the two places by one to make room.
+      await tx.task.updateMany({
+        where: { done: false, position: to < from ? { gte: to, lt: from } : { gt: from, lte: to } },
+        data: { position: to < from ? { increment: 1 } : { decrement: 1 } },
+      });
+      return tx.task.update({ where: { id }, data: { position: to } });
+    });
+    return toTask(row);
+  });
+
   return app;
 }
 

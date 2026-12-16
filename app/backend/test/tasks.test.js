@@ -193,3 +193,63 @@ test('a task that does not repeat returns next: null', async () => {
   assert.equal(await nextOf(id), null);
   assert.deepEqual(await list(), []);
 });
+
+const move = (id, position) => app.inject({ method: 'PUT', url: `/api/tasks/${id}/position`, payload: { position } });
+const titles = async () => (await list()).map((t) => t.title).join('');
+const createAll = async (names) => {
+  const ids = [];
+  for (const title of names) ids.push((await create({ title })).json().id);
+  return ids;
+};
+
+test('a task moves to the top, to the bottom and by one', async () => {
+  const [a, b, c] = await createAll(['A', 'B', 'C', 'D']);
+
+  const top = await move(c, 0);
+  assert.equal(top.statusCode, 200);
+  assert.equal(top.json().position, 0);
+  assert.equal(await titles(), 'CABD');
+  await move(a, 3);
+  assert.equal(await titles(), 'CBDA');
+  await move(b, 2);
+  assert.equal(await titles(), 'CDBA');
+  assert.equal((await move(b, 2)).statusCode, 200);
+  assert.deepEqual((await list()).map((t) => t.position), [0, 1, 2, 3]);
+});
+
+test('a bad position returns 400 and changes nothing', async () => {
+  const [a] = await createAll(['A', 'B']);
+  for (const position of [undefined, null, -1, 2, 1.5, '1', 1e20]) {
+    const res = await move(a, position);
+    assert.equal(res.statusCode, 400, String(position));
+    assert.equal(typeof res.json().error, 'string');
+  }
+  assert.equal(await titles(), 'AB');
+});
+
+test('moving an unknown task returns 404 and a done task 409', async () => {
+  const [a] = await createAll(['A', 'B']);
+  assert.equal((await move(999, 0)).statusCode, 404);
+  assert.equal((await move('abc', 0)).statusCode, 404);
+  await complete(a);
+  assert.equal((await move(a, 0)).statusCode, 409);
+});
+
+test('moves and creates at once leave no duplicate or missing positions', async () => {
+  const ids = await createAll(['A', 'B', 'C', 'D', 'E']);
+  const responses = await Promise.all([
+    ...ids.map((id, i) => move(id, (i + 2) % 5)),
+    ...['F', 'G', 'H'].map((title) => create({ title })),
+  ]);
+  assert.ok(responses.every((r) => r.statusCode < 300));
+  assert.deepEqual((await list()).map((t) => t.position), [0, 1, 2, 3, 4, 5, 6, 7]);
+});
+
+test('a repeating task completed after a move puts the next one at the bottom', async () => {
+  await createAll(['A', 'B']);
+  const { id } = (await create({ title: 'R', recurrence: 'daily' })).json();
+  await move(id, 0);
+  await complete(id);
+  assert.equal(await titles(), 'ABR');
+  assert.deepEqual((await list()).map((t) => t.position), [0, 1, 2]);
+});
