@@ -9,11 +9,12 @@
 6. TICKET-1 : optional. Needs more data modelling (series and single occurrence) for only a few edits a month.
 
 ## If time runs out, I drop
-- TICKET-1 and TICKET-4 : both optional and not started. The time left goes to TICKET-6 and the wrap-up. TICKET-1 costs the most for the least; TICKET-4 only saves some scrolling.
+- TICKET-1 : optional and not started. It costs the most for the least, and does not fit in the time left.
 
 ## Changes
 - 22 min after the plan commit: added specs per ticket (`specs/`) and the checklist below. Ranking unchanged.
 - 41 min after the plan commit: TICKET-6 arrived. It goes right after the required tickets and ahead of TICKET-4. TICKET-4 is now dropped together with TICKET-1.
+- 48 min after the plan commit: TICKET-6 was finished with time left, so TICKET-4 (front end only) is back in and built. TICKET-1 stays dropped.
 
 ## Checklist
 
@@ -65,12 +66,12 @@ Ticket: [TICKET-6.md](TICKET-6.md). Specs: [backend](specs/TICKET-6-backend.md),
 - [x] Hand checks pass
 - [x] Commit and tag `ok-ticket-6`
 
-### 5. TICKET-4 (optional, dropped): today's chores
+### 5. TICKET-4 (optional): today's chores
 Specs: [backend](specs/TICKET-4-backend.md) (no change), [frontend](specs/TICKET-4-frontend.md)
-- [ ] **All**, **Due today**, **Overdue** filters
-- [ ] Move buttons hidden unless **All**
-- [ ] Hand checks pass
-- [ ] Commit and tag `ok-ticket-4`
+- [x] **All**, **Due today**, **Overdue** filters
+- [x] Move buttons hidden unless **All**
+- [x] Hand checks pass
+- [x] Commit and tag `ok-ticket-4`
 
 ### 6. TICKET-1 (optional, dropped): changing a repeating chore
 Specs: [backend](specs/TICKET-1-backend.md), [frontend](specs/TICKET-1-frontend.md)

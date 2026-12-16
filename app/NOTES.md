@@ -38,6 +38,7 @@ Fill this in as you go. Short bullet points are fine. Keep it true to your commi
 - build TICKET-3 (backend and front end) from its specs -> committed; 18 tests and browser checks passed
 - add TICKET-6 to the plan and write its specs, for review before any code -> committed as written
 - implement TICKET-6 from its specs -> committed; 22 tests and browser checks passed
+- build TICKET-4 in the time left -> committed; browser check of the three filters passed
 
 ## What I rejected or corrected from the AI
 
@@ -46,6 +47,7 @@ Fill this in as you go. Short bullet points are fine. Keep it true to your commi
 - specs that left the next occurrence's place and a missing due date open (same review) -> a finished chore could be done twice or come straight back -> next one goes to the bottom, the form requires a date
 - a README command quoted for bash only (TICKET-6 spec) -> it would fail in PowerShell -> the AI caught this and replaced it before the commit
 - TICKET-6 edits scripted in Python (the AI's choice) -> Python is not installed, so no source file changed -> the AI noticed from the failing tests and redid the edits with Node
+- the TICKET-4 browser check ran after the image build had failed (the AI's script did not check) -> it pressed **Done** on a real task in the old page -> the AI reported it, restored the task with SQL and reran the check on the new page
 
 ## How I checked it works
 
@@ -53,13 +55,13 @@ Fill this in as you go. Short bullet points are fine. Keep it true to your commi
 - TICKET-5 page: scripted headless Edge run of the spec's four hand checks, double click on Add and Done, API stopped and Retry
 - Fresh clone on spare ports: `docker compose up` started all three services; list and create worked through the front-end proxy (done at TICKET-5)
 - Fresh clone again after TICKET-6: all three services started on spare ports and a `weekdays` task was created through the proxy
+- TICKET-4: the AI checked All, Due today and Overdue in headless Edge with tasks due yesterday, today, tomorrow and undated, and completed a daily task under Due today
 - TICKET-2: 13 tests passed; `month_day` filled for an existing monthly task in a throwaway database; the AI ran the spec's four hand checks in headless Chrome against a scratch database
 - TICKET-3: 18 tests passed; the AI ran the hand checks in headless Chrome against a scratch database. For the two-window check it confirmed the saved order from the server, not what the second window showed
 - TICKET-6: 22 tests passed (the 3 `weekdays` tests failed before the code change); the AI ran the form hand checks in headless Edge and the README switch command against the running app, then deleted its test rows
 
 ## Not done or known to be broken
 
-- TICKET-4 (due today and overdue filters): not built.
 - TICKET-1 (edit one occurrence or the series): not built. A chore has to be completed and typed again to change it.
 - No live updates: another person's changes appear after a reload or your next action.
 - The `web` service runs the Vite dev server, not a production build.
@@ -73,6 +75,5 @@ Fill this in as you go. Short bullet points are fine. Keep it true to your commi
 
 ## What I would do next
 
-- TICKET-4: filters in the browser, no backend change.
 - TICKET-1: store the series title and due date apart from the single occurrence.
 - Serve a production build of the front end.
