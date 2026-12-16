@@ -14,14 +14,14 @@ Fill this in as you go. Short bullet points are fine. Keep it true to your commi
 
 ## How to run
 
-- Start command:
-- API base URL:
-- Front-end URL:
-- Tests:
+- Start command: `docker compose up`
+- API base URL: http://localhost:8080
+- Front-end URL: not built yet
+- Tests: `docker compose exec api npm test`
 
 ## What I asked the AI
 
-- (request in a few words) -> (what I did with the answer)
+- build the TICKET-5 API from `specs/TICKET-5-backend.md` -> committed; 8 tests and a curl check passed
 
 ## What I rejected or corrected from the AI
 
@@ -29,7 +29,7 @@ Fill this in as you go. Short bullet points are fine. Keep it true to your commi
 
 ## How I checked it works
 
--
+- TICKET-5 API: 8 tests against `tasks_test`; curl check of create, restart, list, complete, repeat complete; database stopped (500 JSON) and started again (200)
 
 ## Not done or known to be broken
 

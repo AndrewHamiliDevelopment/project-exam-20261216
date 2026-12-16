@@ -21,12 +21,12 @@ Tick a box only when it has been run and seen to work.
 Specs: [backend](specs/TICKET-5-backend.md), [frontend](specs/TICKET-5-frontend.md)
 - [x] `db` service in `docker-compose.yml`, healthy
 - [x] Prisma schema and first migration (CHECKs, partial index), applied
-- [ ] `POST /api/tasks` with hand validation
-- [ ] `GET /api/tasks` in position order
-- [ ] `POST /api/tasks/{id}/complete` (lock, gap closed, 404, 409)
-- [ ] Errors are `{"error": "..."}`, including bad JSON and 500
-- [ ] `api` Dockerfile and service; migrations run on start
-- [ ] Backend tests 1-5 pass against `tasks_test`
+- [x] `POST /api/tasks` with hand validation
+- [x] `GET /api/tasks` in position order
+- [x] `POST /api/tasks/{id}/complete` (lock, gap closed, 404, 409)
+- [x] Errors are `{"error": "..."}`, including bad JSON and 500
+- [x] `api` Dockerfile and service; migrations run on start
+- [x] Backend tests 1-5 pass against `tasks_test`
 - [ ] Page: add form, open list, **Done**, "Overdue" label
 - [ ] Loading, empty, error and saving states; starter content removed
 - [ ] `web` service; `docker compose up` starts everything
