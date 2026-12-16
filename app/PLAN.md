@@ -82,8 +82,8 @@ Specs: [backend](specs/TICKET-1-backend.md), [frontend](specs/TICKET-1-frontend.
 - [ ] Commit and tag `ok-ticket-1`
 
 ### Wrap-up (minute 55 to 60)
-- [ ] `README.md`: start command, API and front-end URLs, tests
-- [ ] `NOTES.md` filled in and matching the commits
-- [ ] No `.env`, `node_modules` or build output committed
-- [ ] Fresh clone starts with `docker compose up`
+- [x] `README.md`: start command, API and front-end URLs, tests
+- [x] `NOTES.md` filled in and matching the commits
+- [x] No `.env`, `node_modules` or build output committed
+- [x] Fresh clone starts with `docker compose up`
 - [ ] `final:` commit, then `submission.bundle` created and verified

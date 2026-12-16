@@ -27,6 +27,11 @@ Fill this in as you go. Short bullet points are fine. Keep it true to your commi
 
 ## What I asked the AI
 
+- summarise the brief, help rank the tickets and write `PLAN.md` -> kept, required tickets first
+- write specs per ticket, without code until I say so and without over-engineering -> kept after the corrections below
+- review the tickets and specs as a product owner -> took three changes into the specs
+- set up `.gitignore`, install the packages, write `task.http` for testing -> kept
+
 - build the TICKET-5 API from `specs/TICKET-5-backend.md` -> committed; 8 tests and a curl check passed
 - build the TICKET-5 front end from `specs/TICKET-5-frontend.md` -> committed; browser checks and a fresh clone passed
 - build TICKET-2 (backend, then front end) from its specs -> committed; 13 tests, a `month_day` backfill check and the four hand checks passed
@@ -36,13 +41,18 @@ Fill this in as you go. Short bullet points are fine. Keep it true to your commi
 
 ## What I rejected or corrected from the AI
 
-- (what it gave) -> (what was wrong) -> (what I did instead)
+- a single spec for TICKET-5 -> back end and front end were mixed -> I asked for separate specs
+- specs with only **Up** and **Down** -> too slow with 40 chores (found in the product-owner review I asked for) -> added **Top**
+- specs that left the next occurrence's place and a missing due date open (same review) -> a finished chore could be done twice or come straight back -> next one goes to the bottom, the form requires a date
+- a README command quoted for bash only (TICKET-6 spec) -> it would fail in PowerShell -> the AI caught this and replaced it before the commit
+- TICKET-6 edits scripted in Python (the AI's choice) -> Python is not installed, so no source file changed -> the AI noticed from the failing tests and redid the edits with Node
 
 ## How I checked it works
 
 - TICKET-5 API: 8 tests against `tasks_test`; curl check of create, restart, list, complete, repeat complete; database stopped (500 JSON) and started again (200)
 - TICKET-5 page: scripted headless Edge run of the spec's four hand checks, double click on Add and Done, API stopped and Retry
 - Fresh clone on spare ports: `docker compose up` started all three services; list and create worked through the front-end proxy (done at TICKET-5)
+- Fresh clone again after TICKET-6: all three services started on spare ports and a `weekdays` task was created through the proxy
 - TICKET-2: 13 tests passed; `month_day` filled for an existing monthly task in a throwaway database; the AI ran the spec's four hand checks in headless Chrome against a scratch database
 - TICKET-3: 18 tests passed; the AI ran the hand checks in headless Chrome against a scratch database. For the two-window check it confirmed the saved order from the server, not what the second window showed
 - TICKET-6: 22 tests passed (the 3 `weekdays` tests failed before the code change); the AI ran the form hand checks in headless Edge and the README switch command against the running app, then deleted its test rows
@@ -53,6 +63,7 @@ Fill this in as you go. Short bullet points are fine. Keep it true to your commi
 - TICKET-1 (edit one occurrence or the series): not built. A chore has to be completed and typed again to change it.
 - No live updates: another person's changes appear after a reload or your next action.
 - The `web` service runs the Vite dev server, not a production build.
+- TICKET-6: existing `daily` chores stay `daily` until switched with the command in `README.md`.
 
 ## TICKET-6 (urgent)
 
