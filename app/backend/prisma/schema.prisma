@@ -1,0 +1,22 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// CHECK constraints and the partial index on position live in the migration SQL:
+// Prisma schema cannot express the CHECKs.
+model Task {
+  id         Int       @id @default(autoincrement())
+  title      String
+  due_date   DateTime? @db.Date
+  recurrence String?
+  month_day  Int?      @db.SmallInt
+  done       Boolean   @default(false)
+  position   Int
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+
+  @@map("tasks")
+}

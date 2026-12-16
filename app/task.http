@@ -1,0 +1,80 @@
+### Task API requests (VS Code "REST Client" extension).
+### Click "Send Request" above any request.
+
+@baseUrl = http://127.0.0.1:8080
+
+
+### List open tasks, ordered by position
+GET {{baseUrl}}/api/tasks
+
+
+### Create a task with only a title -> 201
+# @name createTask
+POST {{baseUrl}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Buy milk"
+}
+
+
+### Complete the task created above -> 200
+# Send "createTask" first.
+POST {{baseUrl}}/api/tasks/{{createTask.response.body.$.id}}/complete
+
+
+### Create a task with a due date and recurrence -> 201
+# recurrence: daily, weekly, monthly, weekdays or null
+POST {{baseUrl}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Water the plants",
+  "due_date": "2026-12-20",
+  "recurrence": "weekly"
+}
+
+
+### Complete a task by id (change the id as needed)
+@taskId = 1
+POST {{baseUrl}}/api/tasks/{{taskId}}/complete
+
+
+### ---------- Error cases ----------
+
+### Blank title -> 400
+POST {{baseUrl}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "   "
+}
+
+
+### Date that does not exist -> 400
+POST {{baseUrl}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Bad date",
+  "due_date": "2026-02-30"
+}
+
+
+### Unknown recurrence -> 400
+POST {{baseUrl}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Bad recurrence",
+  "recurrence": "yearly"
+}
+
+
+### Task that does not exist -> 404
+POST {{baseUrl}}/api/tasks/999999/complete
+
+
+### Already done -> 409
+# Send "createTask" and complete it first, then send this.
+POST {{baseUrl}}/api/tasks/{{createTask.response.body.$.id}}/complete

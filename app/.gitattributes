@@ -1,0 +1,3 @@
+# Keep LF on every machine, so migration checksums do not change.
+* text=auto eol=lf
+*.png binary
