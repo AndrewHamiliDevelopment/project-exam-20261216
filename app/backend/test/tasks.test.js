@@ -137,3 +137,59 @@ test('two completions sent at once: one 200 and one 409', async () => {
   assert.deepEqual(responses.map((r) => r.statusCode).sort(), [200, 409]);
   assert.deepEqual((await list()).map((t) => t.position), [0]);
 });
+
+// Completes a task and returns the next occurrence.
+const nextOf = async (id) => (await complete(id)).json().next;
+
+test('daily and weekly tasks come back on the right date, across a year end', async () => {
+  const daily = (await create({ title: 'Coffee', due_date: '2026-12-31', recurrence: 'daily' })).json();
+  const weekly = (await create({ title: 'Plants', due_date: '2026-12-28', recurrence: 'weekly' })).json();
+
+  assert.equal((await nextOf(daily.id)).due_date, '2027-01-01');
+  assert.equal((await nextOf(weekly.id)).due_date, '2027-01-04');
+});
+
+test('a monthly task keeps its day after a short month', async () => {
+  let task = (await create({ title: 'Rent', due_date: '2026-01-31', recurrence: 'monthly' })).json();
+  const dates = [];
+  for (let i = 0; i < 3; i += 1) {
+    task = await nextOf(task.id);
+    dates.push(task.due_date);
+  }
+  assert.deepEqual(dates, ['2026-02-28', '2026-03-31', '2026-04-30']);
+
+  const leap = (await create({ title: 'Leap', due_date: '2028-01-31', recurrence: 'monthly' })).json();
+  assert.equal((await nextOf(leap.id)).due_date, '2028-02-29');
+});
+
+test('the next occurrence goes to the bottom of the list with no gaps', async () => {
+  await create({ title: 'A' });
+  const b = (await create({ title: 'B', recurrence: 'weekly' })).json();
+  await create({ title: 'C' });
+
+  const res = await complete(b.id);
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(res.json().next, {
+    id: 4,
+    title: 'B',
+    due_date: null,
+    recurrence: 'weekly',
+    done: false,
+    position: 2,
+  });
+  assert.deepEqual((await list()).map((t) => [t.title, t.position]), [['A', 0], ['C', 1], ['B', 2]]);
+});
+
+test('two completions of a repeating task create only one next task', async () => {
+  const { id } = (await create({ title: 'A', due_date: '2026-03-01', recurrence: 'daily' })).json();
+
+  const responses = await Promise.all([complete(id), complete(id)]);
+  assert.deepEqual(responses.map((r) => r.statusCode).sort(), [200, 409]);
+  assert.equal((await list()).length, 1);
+});
+
+test('a task that does not repeat returns next: null', async () => {
+  const { id } = (await create({ title: 'Once', due_date: '2026-03-01' })).json();
+  assert.equal(await nextOf(id), null);
+  assert.deepEqual(await list(), []);
+});

@@ -35,10 +35,10 @@ Specs: [backend](specs/TICKET-5-backend.md), [frontend](specs/TICKET-5-frontend.
 
 ### 2. TICKET-2 (required): repeating chores
 Specs: [backend](specs/TICKET-2-backend.md), [frontend](specs/TICKET-2-frontend.md)
-- [ ] Migration: `month_day`, filled for existing monthly tasks
-- [ ] Next due date (daily, weekly, monthly, UTC only)
-- [ ] Complete creates the next task at the bottom, returns `next`
-- [ ] Backend tests 1-5 pass
+- [x] Migration: `month_day`, filled for existing monthly tasks
+- [x] Next due date (daily, weekly, monthly, UTC only)
+- [x] Complete creates the next task at the bottom, returns `next`
+- [x] Backend tests 1-5 pass
 - [ ] Form requires a due date for repeating tasks
 - [ ] "Next one due" / "Added again" message
 - [ ] Hand checks pass

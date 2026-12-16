@@ -1,4 +1,5 @@
 const Fastify = require('fastify');
+const { nextDueDate } = require('./recurrence');
 
 const RECURRENCES = ['daily', 'weekly', 'monthly'];
 const MAX_ID = 2147483647; // largest value of a serial column
@@ -104,7 +105,8 @@ function buildApp({ prisma, logger = false }) {
 
     const row = await withPositionLock(prisma, async (tx) => {
       const position = await tx.task.count({ where: { done: false } });
-      return tx.task.create({ data: { ...data, position } });
+      const month_day = data.recurrence === 'monthly' ? (data.due_date?.getUTCDate() ?? null) : null;
+      return tx.task.create({ data: { ...data, month_day, position } });
     });
     return reply.code(201).send(toTask(row));
   });
@@ -120,7 +122,7 @@ function buildApp({ prisma, logger = false }) {
   app.post('/api/tasks/:id/complete', async (request) => {
     const id = parseId(request.params.id);
 
-    const row = await withPositionLock(prisma, async (tx) => {
+    const { done, next } = await withPositionLock(prisma, async (tx) => {
       const task = await tx.task.findUnique({ where: { id } });
       if (!task) throw new ApiError(404, 'task not found');
       if (task.done) throw new ApiError(409, 'task is already done');
@@ -130,9 +132,21 @@ function buildApp({ prisma, logger = false }) {
         where: { done: false, position: { gt: task.position } },
         data: { position: { decrement: 1 } },
       });
-      return done;
+      if (!task.recurrence) return { done, next: null };
+
+      // At the bottom: it is not due yet, so it must not take the finished task's place.
+      const next = await tx.task.create({
+        data: {
+          title: task.title,
+          recurrence: task.recurrence,
+          month_day: task.month_day,
+          due_date: nextDueDate(task.due_date, task.recurrence, task.month_day),
+          position: await tx.task.count({ where: { done: false } }),
+        },
+      });
+      return { done, next };
     });
-    return { task: toTask(row), next: null };
+    return { task: toTask(done), next: next && toTask(next) };
   });
 
   return app;
