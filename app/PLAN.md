@@ -87,4 +87,4 @@ Specs: [backend](specs/TICKET-1-backend.md), [frontend](specs/TICKET-1-frontend.
 - [x] `NOTES.md` filled in and matching the commits
 - [x] No `.env`, `node_modules` or build output committed
 - [x] Fresh clone starts with `docker compose up`
-- [ ] `final:` commit, then `submission.bundle` created and verified
+- [x] `final:` commit, then `submission.bundle` created and verified
