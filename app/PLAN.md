@@ -27,11 +27,11 @@ Specs: [backend](specs/TICKET-5-backend.md), [frontend](specs/TICKET-5-frontend.
 - [x] Errors are `{"error": "..."}`, including bad JSON and 500
 - [x] `api` Dockerfile and service; migrations run on start
 - [x] Backend tests 1-5 pass against `tasks_test`
-- [ ] Page: add form, open list, **Done**, "Overdue" label
-- [ ] Loading, empty, error and saving states; starter content removed
-- [ ] `web` service; `docker compose up` starts everything
-- [ ] Hand checks pass; tasks survive a restart
-- [ ] Commit and tag `ok-ticket-5`
+- [x] Page: add form, open list, **Done**, "Overdue" label
+- [x] Loading, empty, error and saving states; starter content removed
+- [x] `web` service; `docker compose up` starts everything
+- [x] Hand checks pass; tasks survive a restart
+- [x] Commit and tag `ok-ticket-5`
 
 ### 2. TICKET-2 (required): repeating chores
 Specs: [backend](specs/TICKET-2-backend.md), [frontend](specs/TICKET-2-frontend.md)

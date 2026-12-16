@@ -16,12 +16,13 @@ Fill this in as you go. Short bullet points are fine. Keep it true to your commi
 
 - Start command: `docker compose up`
 - API base URL: http://localhost:8080
-- Front-end URL: not built yet
+- Front-end URL: http://localhost:5173
 - Tests: `docker compose exec api npm test`
 
 ## What I asked the AI
 
 - build the TICKET-5 API from `specs/TICKET-5-backend.md` -> committed; 8 tests and a curl check passed
+- build the TICKET-5 front end from `specs/TICKET-5-frontend.md` -> committed; browser checks and a fresh clone passed
 
 ## What I rejected or corrected from the AI
 
@@ -30,6 +31,8 @@ Fill this in as you go. Short bullet points are fine. Keep it true to your commi
 ## How I checked it works
 
 - TICKET-5 API: 8 tests against `tasks_test`; curl check of create, restart, list, complete, repeat complete; database stopped (500 JSON) and started again (200)
+- TICKET-5 page: scripted headless Edge run of the spec's four hand checks, double click on Add and Done, API stopped and Retry
+- Fresh clone on spare ports: `docker compose up` started all three services; list and create worked through the front-end proxy
 
 ## Not done or known to be broken
 
