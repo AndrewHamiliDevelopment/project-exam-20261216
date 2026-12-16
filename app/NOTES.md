@@ -4,7 +4,8 @@ Fill this in as you go. Short bullet points are fine. Keep it true to your commi
 
 ## Stack and why
 
-- Node 24 with Fastify 5: JavaScript on both sides, little setup. Input is validated by hand, because Fastify's default schema validation turns `"title": 123` into `"123"`.
+- I chose this stack because I'm used to it.
+- Node 24 with Fastify 5. Input is validated by hand, because Fastify's default schema validation turns `"title": 123` into `"123"`.
 - PostgreSQL 17 with Prisma 7: migrations are versioned and run when the API starts. The CHECK constraints and the partial index are hand-written SQL in the migration.
 - React 19 with Vite, plain `fetch` and CSS: one page needs no router, state library or UI kit.
 - Positions: create, complete and move each take the same advisory lock in a transaction, so simultaneous requests cannot duplicate a position or leave a gap.
@@ -48,6 +49,7 @@ Fill this in as you go. Short bullet points are fine. Keep it true to your commi
 - a README command quoted for bash only (TICKET-6 spec) -> it would fail in PowerShell -> the AI caught this and replaced it before the commit
 - TICKET-6 edits scripted in Python (the AI's choice) -> Python is not installed, so no source file changed -> the AI noticed from the failing tests and redid the edits with Node
 - the TICKET-4 browser check ran after the image build had failed (the AI's script did not check) -> it pressed **Done** on a real task in the old page -> the AI reported it, restored the task with SQL and reran the check on the new page
+- route code with hand-written input checks (as the TICKET-5 spec said) -> I noticed it does not use Fastify's schema validation -> noted here; the code is unchanged
 
 ## How I checked it works
 
