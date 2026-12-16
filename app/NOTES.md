@@ -4,7 +4,10 @@ Fill this in as you go. Short bullet points are fine. Keep it true to your commi
 
 ## Stack and why
 
--
+- Node 24 with Fastify 5: JavaScript on both sides, little setup. Input is validated by hand, because Fastify's default schema validation turns `"title": 123` into `"123"`.
+- PostgreSQL 17 with Prisma 7: migrations are versioned and run when the API starts. The CHECK constraints and the partial index are hand-written SQL in the migration.
+- React 19 with Vite, plain `fetch` and CSS: one page needs no router, state library or UI kit.
+- Positions: create, complete and move each take the same advisory lock in a transaction, so simultaneous requests cannot duplicate a position or leave a gap.
 
 ## Assumptions (where a ticket left something open)
 
@@ -23,6 +26,8 @@ Fill this in as you go. Short bullet points are fine. Keep it true to your commi
 
 - build the TICKET-5 API from `specs/TICKET-5-backend.md` -> committed; 8 tests and a curl check passed
 - build the TICKET-5 front end from `specs/TICKET-5-frontend.md` -> committed; browser checks and a fresh clone passed
+- build TICKET-2 (backend, then front end) from its specs -> committed; 13 tests, a `month_day` backfill check and the four hand checks passed
+- build TICKET-3 (backend and front end) from its specs -> committed; 18 tests and browser checks passed
 
 ## What I rejected or corrected from the AI
 
@@ -32,11 +37,16 @@ Fill this in as you go. Short bullet points are fine. Keep it true to your commi
 
 - TICKET-5 API: 8 tests against `tasks_test`; curl check of create, restart, list, complete, repeat complete; database stopped (500 JSON) and started again (200)
 - TICKET-5 page: scripted headless Edge run of the spec's four hand checks, double click on Add and Done, API stopped and Retry
-- Fresh clone on spare ports: `docker compose up` started all three services; list and create worked through the front-end proxy
+- Fresh clone on spare ports: `docker compose up` started all three services; list and create worked through the front-end proxy (done at TICKET-5)
+- TICKET-2: 13 tests passed; `month_day` filled for an existing monthly task in a throwaway database; the AI ran the spec's four hand checks in headless Chrome against a scratch database
+- TICKET-3: 18 tests passed; the AI ran the hand checks in headless Chrome against a scratch database. For the two-window check it confirmed the saved order from the server, not what the second window showed
 
 ## Not done or known to be broken
 
--
+- TICKET-4 (due today and overdue filters): not built.
+- TICKET-1 (edit one occurrence or the series): not built. A chore has to be completed and typed again to change it.
+- No live updates: another person's changes appear after a reload or your next action.
+- The `web` service runs the Vite dev server, not a production build.
 
 ## TICKET-6 (urgent)
 
@@ -46,4 +56,6 @@ Fill this in as you go. Short bullet points are fine. Keep it true to your commi
 
 ## What I would do next
 
--
+- TICKET-4: filters in the browser, no backend change.
+- TICKET-1: store the series title and due date apart from the single occurrence.
+- Serve a production build of the front end.
